@@ -1,5 +1,12 @@
-import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  useReducedMotion,
+  type MotionValue,
+} from 'framer-motion';
 import { WindowState, WindowId } from '@/types/os';
 import { desktopIcons } from './iconConfig';
 
@@ -8,11 +15,85 @@ interface DockProps {
   onIconClick: (id: WindowId) => void;
 }
 
+// Base icon size matches .dock-icon-image on desktop (3.35rem).
+const BASE_SIZE = 54;
+const MAX_SIZE = 82;
+// Distance (px) from the cursor at which an icon stops reacting.
+const INFLUENCE = 140;
+
+const SPRING = { mass: 0.1, stiffness: 170, damping: 14 };
+
+interface DockIconProps {
+  id: WindowId;
+  label: string;
+  icon: React.ReactNode;
+  isOpen: boolean;
+  mouseX: MotionValue<number>;
+  magnify: boolean;
+  onClick: () => void;
+}
+
+function DockIcon({ id, label, icon, isOpen, mouseX, magnify, onClick }: DockIconProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+
+  // Distance from cursor to this icon's centre, read live so neighbours that
+  // are mid-animation still report their true position.
+  const distance = useTransform(mouseX, (x) => {
+    const bounds = ref.current?.getBoundingClientRect();
+    if (!bounds || !Number.isFinite(x)) return Infinity;
+    return x - (bounds.left + bounds.width / 2);
+  });
+
+  const targetSize = useTransform(distance, (d) => {
+    if (!magnify || !Number.isFinite(d)) return BASE_SIZE;
+    const t = Math.max(0, 1 - Math.abs(d) / INFLUENCE);
+    // Cosine ease gives the soft macOS falloff.
+    const eased = 0.5 - 0.5 * Math.cos(t * Math.PI);
+    return BASE_SIZE + (MAX_SIZE - BASE_SIZE) * eased;
+  });
+
+  const size = useSpring(targetSize, SPRING);
+
+  return (
+    <motion.button
+      ref={ref}
+      data-dock-icon={id}
+      type="button"
+      className="dock-icon group touch-manipulation"
+      onClick={onClick}
+      aria-label={label}
+      whileTap={{ scale: 0.92 }}
+      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+    >
+      <motion.div
+        className="dock-icon-image"
+        style={magnify ? { width: size, height: size } : undefined}
+      >
+        {icon}
+      </motion.div>
+
+      {isOpen && (
+        <motion.div
+          className="dock-icon-indicator"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        />
+      )}
+
+      <div className="dock-tooltip">{label}</div>
+    </motion.button>
+  );
+}
+
 export function Dock({ windows, onIconClick }: DockProps) {
-  const openWindowIds = windows.filter(w => w.isOpen).map(w => w.id);
+  const openWindowIds = windows.filter((w) => w.isOpen).map((w) => w.id);
   const [canHover, setCanHover] = useState(false);
-  const [cursorX, setCursorX] = useState<number | null>(null);
-  const iconRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const reducedMotion = useReducedMotion();
+  const magnify = canHover && !reducedMotion;
+
+  // Cursor X in viewport coordinates; Infinity means "not hovering".
+  const mouseX = useMotionValue(Infinity);
 
   useEffect(() => {
     const media = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -24,71 +105,34 @@ export function Dock({ windows, onIconClick }: DockProps) {
 
   return (
     <div className="dock-wrap">
-      <motion.div 
+      <motion.div
         className="dock"
-        onPointerMove={(event) => {
-          if (canHover) {
-            const dockBounds = event.currentTarget.getBoundingClientRect();
-            setCursorX(event.clientX - dockBounds.left);
-          }
+        onPointerMove={(e) => {
+          if (magnify) mouseX.set(e.clientX);
         }}
-        onPointerLeave={() => setCursorX(null)}
+        onPointerLeave={() => mouseX.set(Infinity)}
         initial={{ y: 36, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.15, duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
       >
-        {desktopIcons.map((icon, index) => {
-          const isOpen = openWindowIds.includes(icon.id);
-          const dockIcon = iconRefs.current[index];
-          const iconCenter = dockIcon ? dockIcon.offsetLeft + dockIcon.offsetWidth / 2 : 0;
-          const distance = cursorX === null ? Infinity : Math.abs(cursorX - iconCenter);
-          const proximity = Math.max(0, 1 - distance / 120);
-          const magnification = proximity * proximity;
-          const direction = cursorX === null ? 0 : Math.sign(iconCenter - cursorX);
-          
-          return (
-            <motion.button
-              key={icon.id}
-              ref={(element) => { iconRefs.current[index] = element; }}
-              data-dock-icon={icon.id}
-              type="button"
-              className="dock-icon group touch-manipulation"
+        {desktopIcons.map((icon, index) => (
+          <motion.div
+            key={icon.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 + index * 0.03 }}
+          >
+            <DockIcon
+              id={icon.id}
+              label={icon.label}
+              icon={icon.icon}
+              isOpen={openWindowIds.includes(icon.id)}
+              mouseX={mouseX}
+              magnify={magnify}
               onClick={() => onIconClick(icon.id)}
-              aria-label={icon.label}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{
-                opacity: 1,
-                y: canHover ? -18 * magnification : 0,
-                x: canHover ? direction * 7 * magnification : 0,
-                scale: canHover ? 1 + 0.32 * magnification : 1,
-              }}
-              transition={{
-                opacity: { delay: 0.2 + index * 0.03 },
-                x: { type: 'spring', stiffness: 380, damping: 28 },
-                y: { type: 'spring', stiffness: 380, damping: 28 },
-                scale: { type: 'spring', stiffness: 380, damping: 28 },
-              }}
-              whileTap={{ scale: 0.94 }}
-            >
-              <div className="dock-icon-image">
-                {icon.icon}
-              </div>
-              
-              {isOpen && (
-                <motion.div 
-                  className="dock-icon-indicator"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                />
-              )}
-              
-              <div className="dock-tooltip">
-                {icon.label}
-              </div>
-            </motion.button>
-          );
-        })}
+            />
+          </motion.div>
+        ))}
       </motion.div>
     </div>
   );
