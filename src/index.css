@@ -148,6 +148,7 @@
   /* macOS Desktop gradient background */
   .desktop-bg {
     background-color: hsl(var(--desktop-gradient-start));
+    background-image: url('/wallpaper.webp');
     background-position: center;
     background-size: cover;
     position: relative;
@@ -248,7 +249,7 @@
   }
   
   .os-window-header {
-    @apply h-12 flex items-center px-4 gap-2;
+    @apply h-12 flex items-center px-4 gap-2 select-none;
     background: hsl(var(--window-header) / 0.96);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid hsl(var(--border) / 0.3);
@@ -302,7 +303,7 @@
   
   /* macOS Dock */
   .dock-wrap {
-    @apply fixed left-0 right-0 z-50 flex justify-center pointer-events-none;
+    @apply fixed left-0 right-0 z-[1000] flex justify-center pointer-events-none;
     bottom: calc(0.55rem + env(safe-area-inset-bottom));
   }
 
@@ -653,7 +654,7 @@
     height: 0.35rem;
     background: hsl(var(--desktop-label) / 0.65);
     border-radius: 10rem;
-    z-index: 60;
+    z-index: 1001;
     pointer-events: none;
     transition: opacity 0.2s ease;
   }
@@ -685,6 +686,13 @@
 
   .ios-page-dot.active {
     background: hsl(var(--desktop-label) / 0.8);
+  }
+}
+
+/* A narrower cut of the same picture. It lines up exactly with the full one. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .desktop-bg {
+    background-image: url('/wallpaper-phone.webp');
   }
 }
 

@@ -3,11 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 interface MenuBarDropdownProps {
   trigger: ReactNode;
+  /** Spoken name for menus that only show an icon. */
+  label?: string;
   children: ReactNode;
   align?: 'left' | 'right';
 }
 
-export function MenuBarDropdown({ trigger, children, align = 'left' }: MenuBarDropdownProps) {
+export function MenuBarDropdown({ trigger, label, children, align = 'left' }: MenuBarDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -30,6 +32,8 @@ export function MenuBarDropdown({ trigger, children, align = 'left' }: MenuBarDr
   return (
     <div className="relative" ref={dropdownRef}>
       <button
+        aria-label={label}
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className={`hover:bg-foreground/10 px-1.5 py-0.5 rounded transition-colors ${
           isOpen ? 'bg-foreground/10' : ''

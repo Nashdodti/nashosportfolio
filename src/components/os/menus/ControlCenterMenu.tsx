@@ -7,7 +7,8 @@ import {
   Sun, 
   Monitor,
   Airplay,
-  Music2
+  Music2,
+  type LucideIcon
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -22,7 +23,7 @@ export function ControlCenterMenu() {
     active, 
     onClick 
   }: { 
-    icon: any; 
+    icon: LucideIcon; 
     label: string; 
     active?: boolean;
     onClick?: () => void;
@@ -45,7 +46,7 @@ export function ControlCenterMenu() {
     value, 
     onChange 
   }: { 
-    icon: any; 
+    icon: LucideIcon; 
     value: number; 
     onChange: (value: number) => void;
   }) => (

@@ -7,7 +7,6 @@ import { Dock } from '@/components/os/Dock';
 import { MenuBar } from '@/components/os/MenuBar';
 import { desktopIcons, windowIcons, windowTitles } from '@/components/os/iconConfig';
 import { WindowId } from '@/types/os';
-import wallpaper from '@/assets/macos-wallpaper.jpg';
 
 const windowContent: Record<WindowId, ComponentType> = {
   resume: lazy(() => import('@/components/windows/ResumeContent').then(({ ResumeContent }) => ({ default: ResumeContent }))),
@@ -51,9 +50,8 @@ export default function Desktop() {
   };
 
   return (
-    <div 
+    <main
       className="h-[100dvh] w-screen desktop-bg overflow-hidden relative"
-      style={{ backgroundImage: `url(${wallpaper})` }}
       onClick={handleDesktopClick}
     >
       {/* Menu Bar */}
@@ -143,6 +141,6 @@ export default function Desktop() {
 
       {/* iOS Home Indicator (mobile only) */}
       <div className="ios-home-indicator sm:hidden" />
-    </div>
+    </main>
   );
 }

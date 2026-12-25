@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Generate the OG social preview image by capturing the live homepage
-# (macOS desktop view) as a screenshot, saved to public/og-image.png (1200x630).
+# (macOS desktop view) as a screenshot, saved to public/og-image.jpg (1200x630).
 #
 # Prereqs: a production build of the app (`npm run build`).
 set -euo pipefail
@@ -25,10 +25,10 @@ if ! curl -s -o /dev/null "$URL"; then
 fi
 
 "$CHROME" --headless=new --disable-gpu --hide-scrollbars \
-  --window-size=1200,630 \
+  --window-size=1600,840 \
   --virtual-time-budget=8000 \
   --screenshot="$TMP/homepage-og.png" \
   "$URL" >/dev/null 2>&1
 
-cp "$TMP/homepage-og.png" "$ROOT/public/og-image.png"
-echo "Wrote $ROOT/public/og-image.png"
+sips -s format jpeg -s formatOptions 82 -z 630 1200 "$TMP/homepage-og.png" --out "$ROOT/public/og-image.jpg" >/dev/null
+echo "Wrote $ROOT/public/og-image.jpg"

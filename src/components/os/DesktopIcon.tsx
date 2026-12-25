@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, type MouseEvent } from 'react';
 import { motion } from 'framer-motion';
 import { WindowId } from '@/types/os';
 
@@ -19,8 +19,9 @@ export function DesktopIcon({
   onSelect, 
   onDoubleClick 
 }: DesktopIconProps) {
-  const handleClick = useCallback(() => {
-    if (window.matchMedia('(max-width: 767px)').matches) {
+  const handleClick = useCallback((e: MouseEvent) => {
+    // detail is 0 when the click comes from the keyboard.
+    if (e.detail === 0 || window.matchMedia('(max-width: 767px)').matches) {
       onDoubleClick();
       return;
     }

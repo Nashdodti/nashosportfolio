@@ -64,7 +64,7 @@ export function MenuBar() {
 
   return (
     <motion.div 
-      className="menu-bar z-50 flex items-center"
+      className="menu-bar z-[1000] flex items-center"
       initial={{ y: -28 }}
       animate={{ y: 0 }}
       transition={{ delay: 0.2, duration: 0.3 }}
@@ -74,6 +74,7 @@ export function MenuBar() {
         {/* Mobile: Signal indicators */}
         <div className="sm:hidden flex items-center gap-1.5">
           <MenuBarDropdown
+            label="Mobile network"
             trigger={<Signal className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />}
           >
             <MobileNetworkMenu />
@@ -115,6 +116,7 @@ export function MenuBar() {
       <div className="flex items-center gap-2 sm:gap-3 text-sm ml-auto">
         {/* WiFi - both desktop and mobile with dropdowns */}
         <MenuBarDropdown 
+          label="Wi-Fi"
           trigger={
             <Wifi 
               className="w-4 h-4 text-white sm:text-current" 
@@ -149,6 +151,7 @@ export function MenuBar() {
         
         <div className="hidden sm:block">
           <MenuBarDropdown 
+            label="Control Center"
             trigger={<SlidersHorizontal className="w-4 h-4 opacity-80" />}
             align="right"
           >

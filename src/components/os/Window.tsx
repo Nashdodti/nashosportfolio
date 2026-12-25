@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import { motion, useDragControls, PanInfo } from 'framer-motion';
-import { WindowState, WindowId } from '@/types/os';
+import { WindowState } from '@/types/os';
 
 interface WindowProps {
   window: WindowState;
@@ -63,6 +63,9 @@ export function Window({
       
       <motion.div
         className="fixed os-window"
+        role="dialog"
+        aria-label={title}
+        aria-hidden={windowState.isMinimized}
         style={{
           zIndex: windowState.zIndex,
           top: isMobile ? 'var(--menubar-h)' : undefined,
@@ -97,6 +100,7 @@ export function Window({
         }
         drag={!isMobile && !windowState.isMaximized && !windowState.isMinimized}
         dragControls={dragControls}
+        dragListener={false}
         dragMomentum={false}
         dragConstraints={constraintsRef}
         dragElastic={0}

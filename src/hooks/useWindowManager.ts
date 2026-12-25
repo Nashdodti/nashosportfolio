@@ -25,6 +25,17 @@ const getInitialPosition = (id: WindowId, isMobile: boolean) => {
   return offsets[id];
 };
 
+/** Keep a window between the menu bar and the dock, so it can never be lost off screen. */
+const keepOnScreen = (position: { x: number; y: number }, size: { width: number; height: number }) => {
+  const height = Math.min(size.height, window.innerHeight - 120);
+  const maxX = Math.max(0, window.innerWidth - size.width);
+  const maxY = Math.max(28, window.innerHeight - 80 - height);
+  return {
+    x: Math.min(Math.max(position.x, 0), maxX),
+    y: Math.min(Math.max(position.y, 28), maxY),
+  };
+};
+
 const getMaximizedBounds = () => {
   const inset = 12;
   const top = 36;
@@ -128,7 +139,7 @@ export function useWindowManager() {
 
   const updateWindowPosition = useCallback((id: WindowId, position: { x: number; y: number }) => {
     setWindows(prev => prev.map(w => 
-      w.id === id ? { ...w, position } : w
+      w.id === id ? { ...w, position: keepOnScreen(position, w.size) } : w
     ));
   }, []);
 

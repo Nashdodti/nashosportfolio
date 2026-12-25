@@ -2,27 +2,38 @@ import { MenuBarSection, MenuBarItem, MenuBarDivider } from '../MenuBarDropdown'
 import { Battery, BatteryCharging, Zap, Power } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
+interface BatteryManager extends EventTarget {
+  level: number;
+  charging: boolean;
+}
+
 export function BatteryMenu() {
   const [batteryLevel, setBatteryLevel] = useState(85);
   const [isCharging, setIsCharging] = useState(false);
   const [powerMode, setPowerMode] = useState<'low' | 'normal' | 'high'>('normal');
 
   useEffect(() => {
-    // Try to get actual battery info if available
-    if ('getBattery' in navigator) {
-      (navigator as any).getBattery().then((battery: any) => {
-        setBatteryLevel(Math.round(battery.level * 100));
-        setIsCharging(battery.charging);
+    const { getBattery } = navigator as Navigator & { getBattery?: () => Promise<BatteryManager> };
+    if (!getBattery) return;
 
-        battery.addEventListener('levelchange', () => {
-          setBatteryLevel(Math.round(battery.level * 100));
-        });
+    let battery: BatteryManager | undefined;
+    const update = () => {
+      if (!battery) return;
+      setBatteryLevel(Math.round(battery.level * 100));
+      setIsCharging(battery.charging);
+    };
 
-        battery.addEventListener('chargingchange', () => {
-          setIsCharging(battery.charging);
-        });
-      });
-    }
+    getBattery.call(navigator).then((manager) => {
+      battery = manager;
+      update();
+      battery.addEventListener('levelchange', update);
+      battery.addEventListener('chargingchange', update);
+    }).catch(() => undefined);
+
+    return () => {
+      battery?.removeEventListener('levelchange', update);
+      battery?.removeEventListener('chargingchange', update);
+    };
   }, []);
 
   const getTimeRemaining = () => {
