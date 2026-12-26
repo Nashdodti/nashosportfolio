@@ -1,145 +1,87 @@
-import { motion } from 'framer-motion';
-import { Sparkles, MapPin, Heart, Coffee, Rocket, Code, Quote } from 'lucide-react';
+import { Award, MapPin, Rocket, TrendingUp } from 'lucide-react';
+import { LargeTitle, Pane } from '@/components/os/WindowChrome';
+import { ClockWidget } from './ClockWidget';
+import { useOS } from '@/hooks/useOS';
+import { about, awards, profile, summary, testimonial } from '@/data/portfolio';
 
+const driveIcons = [Rocket, TrendingUp];
+
+/** About Nash, as a page of widgets. */
 export function AboutContent() {
+  const { isPhone, openApp } = useOS();
+
   return (
-    <div className="p-6 space-y-6">
-      {/* Header with photo placeholder */}
-      <motion.div 
-        className="flex flex-col sm:flex-row items-center gap-6"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <div className="w-28 h-28 rounded-2xl bg-foreground flex items-center justify-center text-background text-4xl font-bold shadow-sm">
-          N
-        </div>
-        <div className="text-center sm:text-left">
-          <h1 className="text-2xl font-bold text-foreground mb-1">Nash Dodti</h1>
-          <p className="text-sm font-medium text-foreground mb-1">Senior Data Analyst @ Uber</p>
-          <p className="text-muted-foreground flex items-center justify-center sm:justify-start gap-1">
-            <MapPin className="w-4 h-4" /> Mumbai, India
+    <Pane className="board">
+      {isPhone && <LargeTitle>About Me</LargeTitle>}
+      <div className="widgets">
+        <section className="widget span-2 widget-me">
+          <span className="avatar" aria-hidden>
+            N
+          </span>
+          <div>
+            <h2>{profile.name}</h2>
+            <p>{profile.role}</p>
+            <p className="soft flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5" aria-hidden /> {profile.city}, {profile.country}
+            </p>
+          </div>
+        </section>
+
+        <ClockWidget />
+
+        <section className="widget widget-award">
+          <Award className="h-6 w-6" aria-hidden />
+          <p>
+            <strong>{awards[1]}</strong>
+            Top Indian startups to present at Pride of India (ISC) 2023
           </p>
+        </section>
+
+        <section className="widget span-2">
+          <h3>My Story</h3>
+          <p>{summary[0]}</p>
+          <p className="mt-2.5">{about.toolkit}</p>
+          <p className="mt-2.5">{summary[1]}</p>
+        </section>
+
+        <div className="span-2 drives">
+          {about.drives.map((d, i) => {
+            const Icon = driveIcons[i];
+            return (
+              <button type="button" key={d.title} className="widget" onClick={() => openApp(i === 0 ? 'projects' : 'experience')}>
+                <Icon className="h-6 w-6" aria-hidden />
+                <span>
+                  <strong>{d.title}</strong>
+                  {d.text}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </motion.div>
 
-      {/* Story */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-      >
-        <h2 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-foreground" />
-          My Story
-        </h2>
-        <p className="text-muted-foreground leading-relaxed">
-          From leading data teams to winning startup awards, I've helped companies unlock growth through data-driven decisions, sharp insights, and love making data-driven decisions feel easy.
-        </p>
-        <p className="text-muted-foreground leading-relaxed mt-3">
-          Toolkit spans Excel, SQL, Tableau, Power BI, Python, R, Looker, and Google Analytics (plus a sprinkle of AI), thrives in cross-functional teams and love making data-driven decisions feel easy.
-        </p>
-        <p className="text-muted-foreground leading-relaxed mt-3">
-          - Years of experience in Analytics & Business Strategy – Led analytics for Edtech startup & featured by Google Startup School
-        </p>
-        <p className="text-muted-foreground leading-relaxed mt-2">
-          - Recognized amongst the Top Indian startups to present at Pride of India (ISC) 2023
-        </p>
-        <p className="text-muted-foreground leading-relaxed mt-2">
-          - Strong communicator with proven leadership in cross-functional team environments
-        </p>
-      </motion.div>
-
-      {/* What drives me */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-      >
-        <h2 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Rocket className="w-5 h-5 text-foreground" />
-          What Drives Me
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-3 rounded-lg bg-secondary/50 flex items-start gap-3">
-            <div className="w-10 h-10 rounded-lg bg-foreground/10 flex items-center justify-center flex-shrink-0">
-              <Code className="w-5 h-5 text-foreground" />
-            </div>
-            <div>
-              <h3 className="font-medium text-foreground text-sm">Business Problems</h3>
-              <p className="text-xs text-muted-foreground">Solving real-world challenges</p>
-            </div>
+        <section className="widget span-4 widget-fun">
+          <div>
+            <h3>When I'm Not Working</h3>
+            <p>{about.offDuty}</p>
           </div>
-          <div className="p-3 rounded-lg bg-secondary/50 flex items-start gap-3">
-            <div className="w-10 h-10 rounded-lg bg-foreground/10 flex items-center justify-center flex-shrink-0">
-              <Heart className="w-5 h-5 text-foreground" />
-            </div>
-            <div>
-              <h3 className="font-medium text-foreground text-sm">Data-Driven Decisions</h3>
-              <p className="text-xs text-muted-foreground">Turning insights into action</p>
-            </div>
-          </div>
-        </div>
-      </motion.div>
+          <ul>
+            {about.interests.map((i) => (
+              <li key={i.label}>
+                <span aria-hidden>{i.emoji}</span>
+                {i.label}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      {/* Fun facts */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-      >
-        <h2 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Coffee className="w-5 h-5 text-foreground" />
-          When I'm Not Working
-        </h2>
-        <p className="text-sm text-muted-foreground mb-3">
-          You'll probably find me traveling to new places, learning something new, hitting the gym, or exploring different cuisines around the city.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {['✈️ Traveling', '📚 Learning', '💪 Working Out', '🍜 Food Explorer', '☕ Coffee', '🎵 Music'].map((interest) => (
-            <span 
-              key={interest}
-              className="px-3 py-1.5 rounded-full text-sm bg-secondary text-secondary-foreground"
-            >
-              {interest}
-            </span>
-          ))}
-        </div>
-      </motion.div>
-
-      {/* Recommendation */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-      >
-        <h2 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Quote className="w-5 h-5 text-foreground" />
-          What Others Say
-        </h2>
-        <div className="bg-secondary/50 border border-border rounded-lg p-4">
-          <div className="flex items-start gap-3">
-            <Quote className="w-6 h-6 text-foreground/40 flex-shrink-0 mt-1" />
-            <div>
-              <p className="text-sm text-foreground italic mb-3">
-                "I have worked with Nash at InterviewReady. He understood our product requirements, figured out 
-                our data schema, set up data pipelines and had dashboards up in less than 2 weeks! As the above 
-                example shows, Nash is resourceful. He goes out of his way to find root causes, potential solutions 
-                and is up for learning new things. His management of our digital ads and chipping into product 
-                requirements testify his leadership abilities."
-              </p>
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-foreground/10 flex items-center justify-center">
-                  <span className="text-xs font-bold text-foreground">GS</span>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-foreground">Gaurav Sen</p>
-                  <p className="text-xs text-muted-foreground">Founder at InterviewReady, Previously at Uber</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-    </div>
+        <figure className="widget span-4 widget-quote">
+          <blockquote>“{testimonial.quote}”</blockquote>
+          <figcaption>
+            <strong>{testimonial.name}</strong>
+            <span className="soft">{testimonial.title}</span>
+          </figcaption>
+        </figure>
+      </div>
+    </Pane>
   );
 }

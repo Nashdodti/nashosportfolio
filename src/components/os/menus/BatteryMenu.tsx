@@ -1,5 +1,5 @@
 import { MenuBarSection, MenuBarItem, MenuBarDivider } from '../MenuBarDropdown';
-import { Battery, BatteryCharging, Zap, Power } from 'lucide-react';
+import { Battery, BatteryCharging } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 interface BatteryManager extends EventTarget {
@@ -85,31 +85,23 @@ export function BatteryMenu() {
       <MenuBarDivider />
 
       <MenuBarSection title="Power Mode">
-        <MenuBarItem onClick={() => setPowerMode('low')}>
+        <MenuBarItem stay onClick={() => setPowerMode('low')}>
           <div className="flex items-center justify-between w-full">
             <span>Low Power Mode</span>
             {powerMode === 'low' && <span className="text-blue-400">✓</span>}
           </div>
         </MenuBarItem>
-        <MenuBarItem onClick={() => setPowerMode('normal')}>
+        <MenuBarItem stay onClick={() => setPowerMode('normal')}>
           <div className="flex items-center justify-between w-full">
             <span>Normal</span>
             {powerMode === 'normal' && <span className="text-blue-400">✓</span>}
           </div>
         </MenuBarItem>
-        <MenuBarItem onClick={() => setPowerMode('high')}>
+        <MenuBarItem stay onClick={() => setPowerMode('high')}>
           <div className="flex items-center justify-between w-full">
             <span>High Performance</span>
             {powerMode === 'high' && <span className="text-blue-400">✓</span>}
           </div>
-        </MenuBarItem>
-      </MenuBarSection>
-
-      <MenuBarDivider />
-
-      <MenuBarSection>
-        <MenuBarItem icon={<Zap className="w-4 h-4" />}>
-          Battery Preferences...
         </MenuBarItem>
       </MenuBarSection>
     </div>

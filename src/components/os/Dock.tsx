@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  animate,
   motion,
   useMotionValue,
   useSpring,
@@ -12,7 +13,7 @@ import { desktopIcons } from './iconConfig';
 
 interface DockProps {
   windows: WindowState[];
-  onIconClick: (id: WindowId) => void;
+  onIconClick: (id: WindowId, icon: HTMLElement | null) => void;
 }
 
 // Base icon size matches .dock-icon-image on desktop (3.35rem).
@@ -30,11 +31,21 @@ interface DockIconProps {
   isOpen: boolean;
   mouseX: MotionValue<number>;
   magnify: boolean;
-  onClick: () => void;
+  onClick: (icon: HTMLElement | null) => void;
 }
 
 function DockIcon({ id, label, icon, isOpen, mouseX, magnify, onClick }: DockIconProps) {
   const ref = useRef<HTMLButtonElement>(null);
+  const jump = useMotionValue(0);
+  const wasOpen = useRef(isOpen);
+
+  // An app bounces in the dock as it starts.
+  useEffect(() => {
+    if (isOpen && !wasOpen.current && magnify) {
+      animate(jump, [0, -26, 0, -11, 0], { duration: 0.78, times: [0, 0.28, 0.56, 0.78, 1], ease: ['easeOut', 'easeIn', 'easeOut', 'easeIn'] });
+    }
+    wasOpen.current = isOpen;
+  }, [isOpen, jump, magnify]);
 
   // Distance from cursor to this icon's centre, read live so neighbours that
   // are mid-animation still report their true position.
@@ -60,14 +71,14 @@ function DockIcon({ id, label, icon, isOpen, mouseX, magnify, onClick }: DockIco
       data-dock-icon={id}
       type="button"
       className="dock-icon group touch-manipulation"
-      onClick={onClick}
+      onClick={() => onClick(ref.current?.querySelector<HTMLElement>('.dock-icon-image') ?? null)}
       aria-label={label}
       whileTap={{ scale: 0.92 }}
       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
     >
       <motion.div
         className="dock-icon-image"
-        style={magnify ? { width: size, height: size } : undefined}
+        style={magnify ? { width: size, height: size, y: jump } : undefined}
       >
         {icon}
       </motion.div>
@@ -87,7 +98,7 @@ function DockIcon({ id, label, icon, isOpen, mouseX, magnify, onClick }: DockIco
 }
 
 export function Dock({ windows, onIconClick }: DockProps) {
-  const openWindowIds = windows.filter((w) => w.isOpen).map((w) => w.id);
+  const openWindowIds = windows.map((w) => w.id);
   const [canHover, setCanHover] = useState(false);
   const reducedMotion = useReducedMotion();
   const magnify = canHover && !reducedMotion;
@@ -129,7 +140,7 @@ export function Dock({ windows, onIconClick }: DockProps) {
               isOpen={openWindowIds.includes(icon.id)}
               mouseX={mouseX}
               magnify={magnify}
-              onClick={() => onIconClick(icon.id)}
+              onClick={(element) => onIconClick(icon.id, element)}
             />
           </motion.div>
         ))}

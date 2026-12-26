@@ -33,6 +33,7 @@ export function WifiMenu() {
       <MenuBarSection>
         <MenuBarItem 
           icon={wifiEnabled ? <Wifi className="w-4 h-4" /> : <WifiOff className="w-4 h-4" />}
+          stay
           onClick={() => setWifiEnabled(!wifiEnabled)}
         >
           <div className="flex items-center justify-between w-full">
@@ -64,10 +65,6 @@ export function WifiMenu() {
                 </div>
               </MenuBarItem>
             ))}
-          </MenuBarSection>
-          <MenuBarDivider />
-          <MenuBarSection>
-            <MenuBarItem>Network Preferences...</MenuBarItem>
           </MenuBarSection>
         </>
       )}

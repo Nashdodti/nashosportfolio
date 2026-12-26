@@ -1,155 +1,88 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { WindowId, WindowState } from '@/types/os';
+import { area, openingRect, reachable, snapRects, type Rect } from '@/lib/geometry';
 
-const defaultWindowSizes: Record<WindowId, { width: number; height: number }> = {
-  resume: { width: 600, height: 500 },
-  experience: { width: 700, height: 520 },
-  projects: { width: 750, height: 500 },
-  about: { width: 550, height: 450 },
-  contact: { width: 500, height: 420 },
-};
+const top = (windows: WindowState[]) => windows.reduce((max, w) => Math.max(max, w.zIndex), 10);
 
-const getInitialPosition = (id: WindowId, isMobile: boolean) => {
-  if (isMobile) {
-    return { x: 0, y: 32 };
-  }
-  
-  // Offset from menu bar (28px)
-  const offsets: Record<WindowId, { x: number; y: number }> = {
-    resume: { x: 150, y: 60 },
-    experience: { x: 200, y: 80 },
-    projects: { x: 250, y: 50 },
-    about: { x: 300, y: 100 },
-    contact: { x: 220, y: 70 },
-  };
-  return offsets[id];
-};
+const create = (id: WindowId, windows: WindowState[]): WindowState => ({
+  id,
+  isMinimized: false,
+  zIndex: top(windows) + 1,
+  rect: openingRect(id, windows.length),
+});
 
-/** Keep a window between the menu bar and the dock, so it can never be lost off screen. */
-const keepOnScreen = (position: { x: number; y: number }, size: { width: number; height: number }) => {
-  const height = Math.min(size.height, window.innerHeight - 120);
-  const maxX = Math.max(0, window.innerWidth - size.width);
-  const maxY = Math.max(28, window.innerHeight - 80 - height);
-  return {
-    x: Math.min(Math.max(position.x, 0), maxX),
-    y: Math.min(Math.max(position.y, 28), maxY),
-  };
-};
+export function useWindowManager(initial: WindowId | null = null) {
+  const [windows, setWindows] = useState<WindowState[]>(() => (initial ? [create(initial, [])] : []));
 
-const getMaximizedBounds = () => {
-  const inset = 12;
-  const top = 36;
-  const bottom = 84;
+  const patch = useCallback((id: WindowId, change: (w: WindowState, all: WindowState[]) => Partial<WindowState>) => {
+    setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, ...change(w, prev) } : w)));
+  }, []);
 
-  return {
-    position: { x: inset, y: top },
-    size: {
-      width: Math.max(320, window.innerWidth - inset * 2),
-      height: Math.max(200, window.innerHeight - top - bottom),
-    },
-  };
-};
-
-export function useWindowManager() {
-  const [windows, setWindows] = useState<WindowState[]>([]);
-  const [highestZIndex, setHighestZIndex] = useState(10);
-
-  const openWindow = useCallback((id: WindowId) => {
-    const isMobile = window.innerWidth < 768;
-    
-    setWindows(prev => {
-      const existing = prev.find(w => w.id === id);
-      if (existing) {
-        // Bring to front if already open
-        return prev.map(w => 
-          w.id === id 
-            ? { ...w, isMinimized: false, zIndex: highestZIndex + 1 }
-            : w
-        );
-      }
-      
-      const size = isMobile 
-        ? { width: window.innerWidth - 20, height: window.innerHeight - 120 }
-        : defaultWindowSizes[id];
-      
-      return [...prev, {
-        id,
-        isOpen: true,
-        isMinimized: false,
-        isMaximized: false,
-        zIndex: highestZIndex + 1,
-        position: getInitialPosition(id, isMobile),
-        size,
-      }];
+  /** `alone` closes everything else first. A phone shows one app at a time. */
+  const openWindow = useCallback((id: WindowId, alone = false) => {
+    setWindows((prev) => {
+      const kept = alone ? prev.filter((w) => w.id === id) : prev;
+      return kept.some((w) => w.id === id)
+        ? kept.map((w) => (w.id === id ? { ...w, isMinimized: false, zIndex: top(prev) + 1 } : w))
+        : [...kept, create(id, kept)];
     });
-    setHighestZIndex(prev => prev + 1);
-  }, [highestZIndex]);
-
-  const closeWindow = useCallback((id: WindowId) => {
-    setWindows(prev => prev.filter(w => w.id !== id));
   }, []);
 
-  const minimizeWindow = useCallback((id: WindowId) => {
-    setWindows(prev => prev.map(w => 
-      w.id === id ? { ...w, isMinimized: true } : w
-    ));
-  }, []);
+  const closeWindow = useCallback((id: WindowId) => setWindows((prev) => prev.filter((w) => w.id !== id)), []);
+  const closeAll = useCallback(() => setWindows([]), []);
+  const minimizeWindow = useCallback((id: WindowId) => patch(id, () => ({ isMinimized: true })), [patch]);
 
-  const toggleMaximizeWindow = useCallback((id: WindowId) => {
-    setWindows(prev => prev.map(w => {
-      if (w.id !== id) return w;
+  const focusWindow = useCallback(
+    (id: WindowId) => patch(id, (w, all) => (w.zIndex === top(all) ? {} : { zIndex: top(all) + 1 })),
+    [patch],
+  );
 
-      if (w.isMaximized && w.restoreBounds) {
-        return {
-          ...w,
-          isMaximized: false,
-          position: w.restoreBounds.position,
-          size: w.restoreBounds.size,
-          restoreBounds: undefined,
-        };
-      }
+  const placeWindow = useCallback(
+    (id: WindowId, rect: Rect, restoreRect?: Rect) => patch(id, () => ({ rect: reachable(rect), restoreRect })),
+    [patch],
+  );
 
-      const maximizedBounds = getMaximizedBounds();
-      return {
-        ...w,
-        isMaximized: true,
-        restoreBounds: { position: w.position, size: w.size },
-        ...maximizedBounds,
-      };
-    }));
-  }, []);
+  const zoomWindow = useCallback(
+    (id: WindowId) =>
+      patch(id, (w) =>
+        w.restoreRect
+          ? { rect: reachable(w.restoreRect), restoreRect: undefined }
+          : { rect: snapRects().fill, restoreRect: w.rect },
+      ),
+    [patch],
+  );
 
+  // Keep windows a sensible size and within reach when the browser is resized.
   useEffect(() => {
-    const syncMaximizedWindows = () => {
-      setWindows(prev => prev.map(w => (
-        w.isMaximized ? { ...w, ...getMaximizedBounds() } : w
-      )));
+    const fit = () => {
+      const a = area();
+      setWindows((prev) =>
+        prev.map((w) => ({
+          ...w,
+          rect: reachable({
+            ...w.rect,
+            width: Math.min(w.rect.width, a.width),
+            height: Math.min(w.rect.height, a.height),
+          }),
+        })),
+      );
     };
-
-    window.addEventListener('resize', syncMaximizedWindows);
-    return () => window.removeEventListener('resize', syncMaximizedWindows);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
   }, []);
 
-  const focusWindow = useCallback((id: WindowId) => {
-    setWindows(prev => prev.map(w => 
-      w.id === id ? { ...w, zIndex: highestZIndex + 1 } : w
-    ));
-    setHighestZIndex(prev => prev + 1);
-  }, [highestZIndex]);
-
-  const updateWindowPosition = useCallback((id: WindowId, position: { x: number; y: number }) => {
-    setWindows(prev => prev.map(w => 
-      w.id === id ? { ...w, position: keepOnScreen(position, w.size) } : w
-    ));
-  }, []);
+  const activeWindow =
+    windows.filter((w) => !w.isMinimized).sort((a, b) => b.zIndex - a.zIndex)[0]?.id ?? null;
 
   return {
     windows,
+    activeWindow,
     openWindow,
     closeWindow,
+    closeAll,
     minimizeWindow,
-    toggleMaximizeWindow,
+    zoomWindow,
     focusWindow,
-    updateWindowPosition,
+    placeWindow,
   };
 }

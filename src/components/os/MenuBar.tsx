@@ -1,15 +1,15 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { Wifi, Battery, Search, SlidersHorizontal, Signal } from 'lucide-react';
-import { MenuBarDropdown } from './MenuBarDropdown';
-import { FileMenu } from './menus/FileMenu';
-import { EditMenu } from './menus/EditMenu';
-import { ViewMenu } from './menus/ViewMenu';
+import { MenuBarDropdown, MenuBarGroup } from './MenuBarDropdown';
+import { AppMenus } from './menus/AppMenus';
 import { WifiMenu } from './menus/WifiMenu';
 import { BatteryMenu } from './menus/BatteryMenu';
 import { CalendarMenu } from './menus/CalendarMenu';
 import { ControlCenterMenu } from './menus/ControlCenterMenu';
 import { MobileNetworkMenu } from './menus/MobileNetworkMenu';
+import { windowTitles } from './iconConfig';
+import { useOS } from '@/hooks/useOS';
 
 interface BatteryManager extends EventTarget {
   level: number;
@@ -20,6 +20,7 @@ type NavigatorWithBattery = Navigator & {
 };
 
 export function MenuBar() {
+  const { activeWindow, openApp, openSearch } = useOS();
   const [time, setTime] = useState(new Date());
   const [batteryLevel, setBatteryLevel] = useState(100);
 
@@ -63,6 +64,7 @@ export function MenuBar() {
   };
 
   return (
+    <MenuBarGroup>
     <motion.div 
       className="menu-bar z-[1000] flex items-center"
       initial={{ y: -28 }}
@@ -83,27 +85,12 @@ export function MenuBar() {
 
         {/* Desktop: App menus */}
         <div className="hidden sm:flex items-center gap-3 text-sm font-semibold">
-          <span>Portfolio</span>
+          <button type="button" onClick={() => openApp('about')}>
+            {activeWindow ? windowTitles[activeWindow] : 'Portfolio'}
+          </button>
         </div>
         <div className="hidden sm:flex items-center gap-3 text-sm text-foreground/80">
-          <MenuBarDropdown trigger="File">
-            <FileMenu />
-          </MenuBarDropdown>
-          
-          <MenuBarDropdown trigger="Edit">
-            <EditMenu />
-          </MenuBarDropdown>
-          
-          <MenuBarDropdown trigger="View">
-            <ViewMenu />
-          </MenuBarDropdown>
-          
-          <button className="hover:bg-foreground/10 px-1.5 py-0.5 rounded transition-colors">
-            Go
-          </button>
-          <button className="hover:bg-foreground/10 px-1.5 py-0.5 rounded transition-colors">
-            Help
-          </button>
+          <AppMenus />
         </div>
       </div>
 
@@ -147,7 +134,9 @@ export function MenuBar() {
         </MenuBarDropdown>
         
         {/* Desktop only items */}
-        <Search className="hidden sm:block w-4 h-4 opacity-80 cursor-pointer hover:opacity-100 transition-opacity" />
+        <button type="button" className="hidden sm:block" aria-label="Search" onClick={openSearch}>
+          <Search className="w-4 h-4 opacity-80 hover:opacity-100 transition-opacity" />
+        </button>
         
         <div className="hidden sm:block">
           <MenuBarDropdown 
@@ -171,5 +160,6 @@ export function MenuBar() {
         </div>
       </div>
     </motion.div>
+    </MenuBarGroup>
   );
 }

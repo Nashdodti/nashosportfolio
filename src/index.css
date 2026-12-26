@@ -171,6 +171,13 @@
     gap: 0.5rem;
   }
 
+  /* On a short laptop screen, step aside so the name never covers the icons. */
+  @media (max-height: 780px) {
+    .desktop-intro {
+      right: 8.5rem;
+    }
+  }
+
   .apple-app-icon {
     position: relative;
     display: flex;
@@ -236,69 +243,6 @@
   .apple-app-icon-glyph svg {
     width: 100%;
     height: 100%;
-  }
-  
-  /* Frosted glass effect for windows */
-  .os-window {
-    @apply rounded-lg overflow-hidden;
-    background: hsl(var(--window-bg) / 0.94);
-    backdrop-filter: blur(28px) saturate(140%);
-    -webkit-backdrop-filter: blur(28px) saturate(140%);
-    box-shadow: var(--shadow-window);
-    border: 1px solid hsl(var(--border) / 0.5);
-  }
-  
-  .os-window-header {
-    @apply h-12 flex items-center px-4 gap-2 select-none;
-    background: hsl(var(--window-header) / 0.96);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid hsl(var(--border) / 0.3);
-    color: hsl(var(--window-header-foreground));
-  }
-  
-  .window-control {
-    @apply w-3 h-3 rounded-full transition-all duration-150;
-    position: relative;
-  }
-  
-  .window-control::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    opacity: 0;
-    transition: opacity 0.15s;
-  }
-  
-  .window-control:hover::after {
-    opacity: 1;
-  }
-  
-  .window-control-close {
-    background: hsl(0 72% 51%);
-    box-shadow: inset 0 0 0 0.5px hsl(0 72% 40%);
-  }
-  
-  .window-control-close:hover::after {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.5 3.5l5 5M8.5 3.5l-5 5' stroke='%23000' stroke-opacity='0.6' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
-  }
-  
-  .window-control-minimize {
-    background: hsl(45 93% 47%);
-    box-shadow: inset 0 0 0 0.5px hsl(45 93% 37%);
-  }
-  
-  .window-control-minimize:hover::after {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6h7' stroke='%23000' stroke-opacity='0.6' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
-  }
-  
-  .window-control-maximize {
-    background: hsl(120 45% 45%);
-    box-shadow: inset 0 0 0 0.5px hsl(120 45% 35%);
-  }
-  
-  .window-control-maximize:hover::after {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l2.5-3.5L7 6 4.5 9.5 2 6zM5 6l2.5-3.5L10 6 7.5 9.5 5 6z' fill='%23000' fill-opacity='0.6'/%3E%3C/svg%3E");
   }
   
   /* macOS Dock */
@@ -409,12 +353,6 @@
     color: hsl(211 100% 60%);
   }
   
-  /* Timeline styles */
-  .timeline-dot {
-    @apply w-3 h-3 rounded-full bg-primary border-4 border-background;
-    box-shadow: 0 0 0 2px hsl(var(--primary));
-  }
-  
   /* macOS-style Scrollbar */
   .os-scrollbar::-webkit-scrollbar {
     @apply w-2;
@@ -430,37 +368,6 @@
   
   .os-scrollbar::-webkit-scrollbar-thumb:hover {
     @apply bg-foreground/30;
-  }
-}
-
-@layer utilities {
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
-  }
-  
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-  
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-  
-  .animate-pulse-subtle {
-    animation: pulse-subtle 2s ease-in-out infinite;
-  }
-  
-  @keyframes pulse-subtle {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
-  }
-  
-  .glass {
-    background: hsl(var(--card) / 0.7);
-    backdrop-filter: blur(12px) saturate(150%);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
   }
 }
 
@@ -554,7 +461,8 @@
 
   .desktop-icon-label {
     font-size: 0.75rem;
-    max-width: 4.75rem;
+    max-width: none;
+    padding-inline: 0;
     line-height: 1.1;
     text-shadow: 0 1px 4px hsl(0 0% 0% / 0.85), 0 0 14px hsl(0 0% 0% / 0.5);
     font-weight: 500;
@@ -593,55 +501,8 @@
     transform: scale(0.92);
   }
 
-  /* iOS-style window (full-screen modal) */
-  .os-window {
-    border-radius: 1.25rem 1.25rem 0 0;
-    border: 0;
-    box-shadow: 0 -16px 48px hsl(0 0% 0% / 0.3);
-  }
-
-  .os-window-header {
-    height: 3.5rem;
-    padding-inline: 1rem;
-    cursor: default;
-    justify-content: center;
-    position: relative;
-  }
-
-  .os-window-header .window-control-minimize,
-  .os-window-header .window-control-maximize {
-    display: none;
-  }
-
-  .os-window-header .window-control-close {
-    width: 2rem;
-    height: 2rem;
-    background: hsl(var(--secondary));
-    box-shadow: none;
-    position: absolute;
-    left: 1rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .os-window-header .window-control-close::after {
-    opacity: 1;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 18l-6-6 6-6' fill='none' stroke='%23555' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-
-  .os-window-body {
-    height: calc(100% - 3.5rem);
-    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
-  }
-
   .dock-tooltip {
     display: none;
-  }
-
-  .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
   }
 
   /* iOS Home Indicator */
@@ -657,35 +518,6 @@
     z-index: 1001;
     pointer-events: none;
     transition: opacity 0.2s ease;
-  }
-
-  /* Hide home indicator when window is open */
-  body:has(.os-window) .ios-home-indicator {
-    opacity: 0;
-  }
-
-  /* Page indicator dots above dock */
-  .ios-page-dots {
-    position: fixed;
-    bottom: calc(6.5rem + env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 0.4rem;
-    z-index: 40;
-    pointer-events: none;
-  }
-
-  .ios-page-dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: hsl(var(--desktop-label) / 0.4);
-    transition: all 0.2s ease;
-  }
-
-  .ios-page-dot.active {
-    background: hsl(var(--desktop-label) / 0.8);
   }
 }
 

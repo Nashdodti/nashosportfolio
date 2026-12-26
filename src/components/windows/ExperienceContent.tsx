@@ -1,115 +1,74 @@
-import { motion } from 'framer-motion';
-import { Building2, Calendar, TrendingUp, Zap } from 'lucide-react';
-
-const experiences = [
-  {
-    company: 'Uber',
-    role: 'Senior Data Analyst @ Uber',
-    location: 'Mumbai Metropolitan Region',
-    period: 'Current',
-    achievements: [
-      'Partnering across functions to turn complex data into clear, actionable decisions',
-      'Working across SQL, Python, Tableau and business analytics',
-    ],
-    impact: 'Data strategy & decision support',
-  },
-  {
-    company: 'Certify Inc.',
-    role: 'Data Analyst | Quality Lead',
-    location: 'NYC',
-    period: 'Previous role',
-    achievements: [
-      'Built and deployed 3 web apps for Doctors in US for healthcare clients',
-      'Created internal tools (Campaign Engine, CAQH Validator) saving 2 ops team time',
-      'Led Playwright-based automated testing, cutting bugs by 50%',
-      'Supported 3.5k daily users; application submission time cut by 60%',
-    ],
-    impact: '60% faster submissions, 50% fewer bugs',
-  },
-  {
-    company: 'InterviewReady Inc.',
-    role: 'Lead Data Analyst',
-    location: 'India',
-    period: 'Sep 2022 - Aug 2023',
-    achievements: [
-      'Built interactive Tableau & Looker dashboards increasing efficiency by 90%',
-      'Developed advanced SQL queries, cutting reporting time by 50%',
-      'Achieved 377% ROI on Google Ads from $240 budget',
-      'Increased website traffic by 18%',
-    ],
-    impact: '377% ROI, 90% faster decisions',
-  },
-  {
-    company: 'Eaglytics Co.',
-    role: 'Business Analyst',
-    location: 'Dubai',
-    period: 'Jun 2021 - Sep 2022',
-    achievements: [
-      'Built Looker Studio reports improving marketing campaigns',
-      'Managed and trained 2 interns, boosting delivery speed by 30%',
-      'Presented strategic recommendations to clients and stakeholders',
-    ],
-    impact: '30% faster delivery',
-  },
-];
+import { LargeTitle, SplitView } from '@/components/os/WindowChrome';
+import { Monogram } from '@/components/os/icons/TileIcons';
+import { ListRow } from './ListRow';
+import { useOS } from '@/hooks/useOS';
+import { jobs, type Job } from '@/data/portfolio';
 
 export function ExperienceContent() {
+  const { isPhone, detail, showItem } = useOS();
+  const openId = detail.experience ?? (isPhone ? null : jobs[0].id);
+  const job = jobs.find((j) => j.id === openId);
+
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-foreground mb-2">Work Experience</h2>
-        <p className="text-muted-foreground text-sm">Analytics leadership, product thinking and measurable outcomes</p>
-      </div>
+    <SplitView
+      detailKey={openId}
+      onBack={() => showItem('experience', null)}
+      list={
+        <>
+          {isPhone && <LargeTitle>Experience</LargeTitle>}
+          <ul className="rows">
+            {jobs.map((j) => (
+              <ListRow
+                key={j.id}
+                icon={<Monogram name={j.company} color={j.color} />}
+                title={j.company}
+                note={j.role}
+                extra={isPhone ? j.period : undefined}
+                selected={!isPhone && j.id === openId}
+                onClick={() => showItem('experience', j.id)}
+              />
+            ))}
+          </ul>
+        </>
+      }
+      detail={job ? <JobPage job={job} /> : null}
+    />
+  );
+}
 
-      <div className="relative">
-        {/* Timeline line */}
-        <div className="absolute left-[11px] top-0 bottom-0 w-0.5 bg-border" />
-
-        <div className="space-y-8">
-          {experiences.map((exp, index) => (
-            <motion.div
-              key={exp.company}
-              className="relative pl-10"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.15 }}
-            >
-              {/* Timeline dot */}
-              <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-foreground flex items-center justify-center">
-                <Building2 className="w-3 h-3 text-background" />
-              </div>
-
-              <div className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-shadow">
-                <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
-                  <div>
-                    <h3 className="font-semibold text-foreground">{exp.company}</h3>
-                    <p className="text-sm text-foreground font-medium">{exp.role}</p>
-                    <p className="text-xs text-muted-foreground">{exp.location}</p>
-                  </div>
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground bg-secondary px-2 py-1 rounded-full">
-                    <Calendar className="w-3 h-3" />
-                    {exp.period}
-                  </span>
-                </div>
-
-                <ul className="space-y-2 mb-4">
-                  {exp.achievements.map((achievement, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <Zap className="w-3 h-3 text-foreground mt-1 flex-shrink-0" />
-                      {achievement}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex items-center gap-2 pt-3 border-t border-border">
-                  <TrendingUp className="w-4 h-4 text-foreground" />
-                  <span className="text-sm font-medium text-foreground">{exp.impact}</span>
-                </div>
-              </div>
-            </motion.div>
-          ))}
+function JobPage({ job }: { job: Job }) {
+  return (
+    <article className="page">
+      <header className="page-head">
+        <span className="page-icon">
+          <Monogram name={job.company} color={job.color} />
+        </span>
+        <div className="min-w-0">
+          <h2>{job.company}</h2>
+          <p className="text-[15px] font-medium">{job.role}</p>
+          <p className="soft text-sm">{job.location}</p>
+          <p className="soft text-sm">{job.period}</p>
         </div>
-      </div>
-    </div>
+      </header>
+
+      {job.metrics.length > 0 ? (
+        <dl className="metrics">
+          {job.metrics.map((m) => (
+            <div key={m.label}>
+              <dd>{m.value}</dd>
+              <dt>{m.label}</dt>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="callout">{job.impact}</p>
+      )}
+
+      <ul className="points">
+        {job.achievements.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </article>
   );
 }

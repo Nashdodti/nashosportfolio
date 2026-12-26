@@ -1,4 +1,4 @@
-import { MenuBarSection, MenuBarDivider } from '../MenuBarDropdown';
+import { MenuBarDivider } from '../MenuBarDropdown';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 
@@ -54,6 +54,8 @@ export function CalendarMenu() {
         {/* Month Navigation */}
         <div className="flex items-center justify-between mb-3">
           <button
+            type="button"
+            aria-label="Previous month"
             onClick={previousMonth}
             className="p-1 hover:bg-foreground/10 rounded transition-colors"
           >
@@ -63,6 +65,8 @@ export function CalendarMenu() {
             {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
           </span>
           <button
+            type="button"
+            aria-label="Next month"
             onClick={nextMonth}
             className="p-1 hover:bg-foreground/10 rounded transition-colors"
           >
@@ -92,28 +96,21 @@ export function CalendarMenu() {
             const isToday = isCurrentMonth && day === today.getDate();
             
             return (
-              <button
+              <span
                 key={day}
-                className={`aspect-square flex items-center justify-center text-xs rounded transition-colors ${
+                className={`aspect-square flex items-center justify-center text-xs rounded-full ${
                   isToday
                     ? 'bg-blue-500 text-white font-semibold'
-                    : 'hover:bg-foreground/10'
+                    : ''
                 }`}
               >
                 {day}
-              </button>
+              </span>
             );
           })}
         </div>
       </div>
 
-      <MenuBarDivider />
-
-      <MenuBarSection>
-        <button className="w-full px-3 py-1.5 text-left text-[13px] hover:bg-blue-500 hover:text-white transition-colors">
-          Open Calendar...
-        </button>
-      </MenuBarSection>
     </div>
   );
 }

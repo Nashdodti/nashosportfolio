@@ -1,4 +1,4 @@
-import { useCallback, type MouseEvent } from 'react';
+import { useCallback, useRef, type MouseEvent } from 'react';
 import { motion } from 'framer-motion';
 import { WindowId } from '@/types/os';
 
@@ -8,7 +8,7 @@ interface DesktopIconProps {
   icon: React.ReactNode;
   isSelected: boolean;
   onSelect: () => void;
-  onDoubleClick: () => void;
+  onOpen: (icon: HTMLElement | null) => void;
 }
 
 export function DesktopIcon({ 
@@ -17,27 +17,31 @@ export function DesktopIcon({
   icon, 
   isSelected, 
   onSelect, 
-  onDoubleClick 
+  onOpen
 }: DesktopIconProps) {
+  const image = useRef<HTMLDivElement>(null);
+  const open = useCallback(() => onOpen(image.current), [onOpen]);
+
   const handleClick = useCallback((e: MouseEvent) => {
-    // detail is 0 when the click comes from the keyboard.
-    if (e.detail === 0 || window.matchMedia('(max-width: 767px)').matches) {
-      onDoubleClick();
+    // One tap opens on a touch screen, and so does the keyboard (detail is 0).
+    if (e.detail === 0 || window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) {
+      open();
       return;
     }
     onSelect();
-  }, [onSelect, onDoubleClick]);
+  }, [onSelect, open]);
 
   return (
     <motion.button
       type="button"
       className={`desktop-icon touch-manipulation ${isSelected ? 'selected' : ''}`}
       onClick={handleClick}
-      onDoubleClick={onDoubleClick}
+      onDoubleClick={open}
+      data-home-icon={id}
       aria-label={`Open ${label}`}
       whileTap={{ scale: 0.92 }}
     >
-      <div className="desktop-icon-image">
+      <div ref={image} className="desktop-icon-image">
         {icon}
       </div>
       <span className="desktop-icon-label">

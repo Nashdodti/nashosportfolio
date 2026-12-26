@@ -1,5 +1,5 @@
 import { Check, Signal } from 'lucide-react';
-import { MenuBarDivider, MenuBarItem, MenuBarSection } from '../MenuBarDropdown';
+import { MenuBarItem, MenuBarSection } from '../MenuBarDropdown';
 
 const carriers = [
   { name: 'Airtel', detail: '5G · Primary SIM', active: true },
@@ -21,10 +21,6 @@ export function MobileNetworkMenu() {
             </div>
           </MenuBarItem>
         ))}
-      </MenuBarSection>
-      <MenuBarDivider />
-      <MenuBarSection>
-        <MenuBarItem>Cellular Settings...</MenuBarItem>
       </MenuBarSection>
     </div>
   );
